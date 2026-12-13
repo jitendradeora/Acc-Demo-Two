@@ -1,0 +1,92 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
+  --font-display: "Noto Naskh Arabic", "Times New Roman", serif;
+  --color-sdc-teal: #0c7d8d;
+  --color-wine: #005c68;
+  --color-darkwine: #073f46;
+  --color-ivory: #f9faf9;
+  --color-paper: #fff;
+  --color-cream: #eefaf7;
+  --color-ink: #000;
+  --color-muted: #353535;
+  --color-gold: #5ab5a2;
+  --color-goldlight: #bdfbbc;
+  --color-beige: #e2f2ee;
+  --color-sand: #eff8f5;
+  --color-line: #d3e3df;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--font-sans); }
+  :focus-visible { outline: 2px solid #0c7d8d; outline-offset: 3px; }
+  :is(.bg-wine, .bg-darkwine) :focus-visible { outline-color: var(--color-goldlight); }
+  [id] { scroll-margin-top: 1rem; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+}
+
+@layer components {
+  .layout-width { width: min(100% - 2.75rem, 1250px); margin-inline: auto; }
+  @media (min-width: 768px) { .layout-width { width: min(100% - 5.5rem, 1250px); } }
+  .button { @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-lg border border-transparent px-4 py-2 text-sm leading-6 font-semibold transition-colors sm:px-5; }
+  .button-wine { @apply bg-wine text-paper hover:bg-darkwine; }
+  .button-gold { @apply bg-goldlight text-darkwine hover:bg-[#d5ffd5]; }
+  .button-light { @apply border-gold/70 bg-transparent text-paper hover:bg-paper/10; }
+  .button-outline { @apply border-wine/50 bg-transparent text-wine hover:bg-wine hover:text-paper; }
+  .button:disabled { @apply cursor-wait; }
+  .icon-button { @apply inline-grid size-11 shrink-0 place-items-center rounded-full transition-colors; }
+  .nav-link { @apply relative inline-flex min-h-11 items-center justify-center rounded-md px-1.5 whitespace-nowrap text-sm font-semibold text-ink transition-colors hover:bg-cream hover:text-wine aria-[current=page]:bg-cream aria-[current=page]:text-wine xl:px-2; }
+  .nav-link::after { content: ""; position: absolute; inset-inline: 0.375rem; bottom: 3px; height: 2px; border-radius: 6px; background: var(--color-wine); transform: scaleX(0); transition: transform 180ms ease; }
+  .nav-link:hover::after, .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+  .footer-link { @apply flex min-h-11 w-fit items-center text-sm leading-7 text-muted hover:text-wine hover:underline hover:underline-offset-4; }
+  .hero-intro { animation: hero-in 580ms ease both; }
+  @keyframes hero-in { from { opacity: .65; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+  .source-content { overflow-wrap: anywhere; line-height: 1.95; }
+  .source-content :is(section, aside) { @apply my-7; }
+  .source-content :is(h2,h3,h4) { @apply mt-5 mb-2 font-display leading-tight font-bold text-ink; }
+  .source-content h2 { @apply text-3xl md:text-4xl; }
+  .source-content h3 { @apply text-2xl; }
+  .source-content h4 { @apply text-xl; }
+  .source-content p { @apply my-3; }
+  .source-content a { @apply inline-flex min-h-11 items-center text-wine underline decoration-gold underline-offset-4; }
+  .source-content a:has(h2, h3, p, div) { @apply block; }
+  .source-content li { @apply ms-5 mb-2; }
+  .source-content ul { @apply list-disc; }
+  .source-content ol { @apply list-decimal; }
+  .source-content blockquote { @apply my-5 border-s-2 border-gold bg-sand px-5 py-3; }
+  .source-content .source-grid { @apply my-5 grid gap-5 md:grid-cols-2; }
+  .source-content .source-panel { @apply my-3 rounded-xl border border-line bg-paper p-4 md:p-6; }
+  .source-content .source-panel:empty { display: none; }
+  .source-content table { @apply my-5 table-fixed border-collapse text-sm; }
+  .source-content :is(th,td) { @apply border border-line p-2 text-start; }
+  .source-content th { @apply bg-sand text-ink; }
+  .source-content iframe { @apply min-h-72 w-full; }
+}
+
+.figma-custom-code-fragment {
+  display: contents;
+}
+
+.figma-bypass-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2147483647;
+  transform: translateY(-150%);
+  border-radius: 6px;
+  background: #111827;
+  color: #fff;
+  padding: 8px 12px;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.figma-bypass-link:focus {
+  transform: translateY(0);
+}

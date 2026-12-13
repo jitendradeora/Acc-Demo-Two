@@ -1,0 +1,10 @@
+{
+  "description": "Explore the Arabic Cultural Club of Sharjah’s news, events, programs, services, publications, and membership opportunities through an elegant Arabic-first cultural website.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
