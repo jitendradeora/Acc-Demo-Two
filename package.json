@@ -4,13 +4,13 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" next dev --port ${PORT:-3000} --hostname ${FIGMA_DEV_SERVER_HOST:-0.0.0.0}",
-    "build": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" payload build",
-    "start": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" next start",
+    "dev": "node ./scripts/run.mjs next dev",
+    "build": "node ./scripts/run.mjs payload build",
+    "start": "node ./scripts/run.mjs next start",
     "format": "oxfmt",
-    "generate:importmap": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" payload generate:importmap",
-    "generate:types": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" payload generate:types",
-    "payload": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --no-deprecation\" payload"
+    "generate:importmap": "node ./scripts/run.mjs payload generate:importmap",
+    "generate:types": "node ./scripts/run.mjs payload generate:types",
+    "payload": "node ./scripts/run.mjs payload"
   },
   "dependencies": {
     "@payloadcms/figma": "1.0.0-beta.6",
@@ -41,6 +41,15 @@
   "engines": {
     "node": "^24.22.3 || >=26.13.1",
     "pnpm": "^9 || ^10 || ^11"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2",
+    "dompurify": "3.5.1",
+    "tar": "8.1.8",
+    "glob": "14.0.9",
+    "@ts-morph/common": {
+      "minimatch": "11.0.13"
+    }
   },
   "pnpm": {
     "onlyBuiltDependencies": [

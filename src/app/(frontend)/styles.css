@@ -67,6 +67,10 @@
   .source-content :is(th,td) { @apply border border-line p-2 text-start; }
   .source-content th { @apply bg-sand text-ink; }
   .source-content iframe { @apply min-h-72 w-full; }
+  .source-content .author-byline :is(p) { @apply my-0; }
+  .source-content .author-byline a { @apply mt-0.5 inline-flex min-h-0 text-xs font-semibold no-underline hover:underline; }
+  .source-content a.related-card { @apply flex min-h-0 text-inherit no-underline; }
+  .source-content .related-stories :is(h2, h3, p) { @apply mt-0; }
 }
 
 .figma-custom-code-fragment {
