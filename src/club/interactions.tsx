@@ -65,9 +65,9 @@ export function NewsletterForm() {
   </form>
 }
 
-function Filters({ filters, current, set, label = 'التصنيفات' }: { filters: string[]; current: string; set: (value: string) => void; label?: string }) {
-  return <div role="group" aria-label={label} className="flex flex-wrap gap-2">{filters.map((value) => <button type="button" key={value} aria-pressed={current === value} onClick={() => set(value)}
-    className="min-h-11 rounded-full border border-line bg-paper px-4 text-sm font-semibold text-wine transition hover:border-wine aria-pressed:border-wine aria-pressed:bg-wine aria-pressed:text-paper">{value}</button>)}</div>
+function Filters({ filters, current, set, label = 'التصنيفات', nowrap = false }: { filters: string[]; current: string; set: (value: string) => void; label?: string; nowrap?: boolean }) {
+  return <div role="group" aria-label={label} className={nowrap ? 'flex w-max gap-2' : 'flex flex-wrap gap-2'}>{filters.map((value) => <button type="button" key={value} aria-pressed={current === value} onClick={() => set(value)}
+    className="min-h-11 shrink-0 rounded-full border border-line bg-paper px-4 text-sm font-semibold text-wine transition hover:border-wine aria-pressed:border-wine aria-pressed:bg-wine aria-pressed:text-paper">{value}</button>)}</div>
 }
 
 const all = 'الكل'
@@ -77,41 +77,37 @@ function normalize(value: string) {
 
 export function FilteredCards({ items, mode = 'news', search }: { items: Card[]; mode?: 'news' | 'event' | 'book'; search?: 'news' | 'events' | 'site' }) {
   const [category, setCategory] = useState(all)
-  const [eventTime, setEventTime] = useState(all)
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState(12)
-  const [now, setNow] = useState<number | null>(null)
   useEffect(() => {
-    if (mode === 'event') setNow(Date.now())
     if (search) setQuery(new URLSearchParams(window.location.search).get('q') ?? '')
-  }, [search, mode])
+  }, [search])
   const categories = [all, ...Array.from(new Set(items.flatMap((item) => [item.category, ...(item.categories ?? [])]).filter((item): item is string => !!item)))]
   const searchLabel = search === 'events' ? 'البحث في الفعاليات' : search === 'news' ? 'البحث في الأخبار' : 'البحث في الموقع'
   const showCategories = search !== 'site' && categories.length > 1
   const select = (setter: (value: string) => void) => (value: string) => { setter(value); setLimit(12) }
   const keywords = normalize(query).split(/\s+/).filter(Boolean)
   const matches = items.filter((item) => (category === all || item.category === category || item.categories?.includes(category)) &&
-    (eventTime === all || (now !== null && item.iso && (eventTime === 'القادمة' ? Date.parse(item.iso) >= now : Date.parse(item.iso) < now))) &&
     keywords.every((word) => normalize([item.title, item.description, item.category, ...(item.categories ?? [])].join(' ')).includes(word)))
   return <>
-    {(search || showCategories || mode === 'event') && <div className="mb-7 grid gap-5 rounded-2xl border border-line bg-sand p-4 sm:p-6">
-    {search && <form role="search" aria-label={searchLabel} className="max-w-2xl" onSubmit={(e) => {
+    {(search || showCategories) && <div className="mb-7 flex items-center gap-3 rounded-2xl border border-line bg-sand p-3 sm:gap-4 sm:p-4">
+    {showCategories && <div className="min-w-0 flex-1"><p className="sr-only">التصنيفات</p><div className="overflow-x-auto"><Filters nowrap filters={categories} current={category} set={select(setCategory)} /></div></div>}
+    {search && <form role="search" aria-label={searchLabel} className={`shrink-0 ${showCategories ? 'w-[min(48%,20rem)] sm:w-80' : 'w-full max-w-2xl'}`} onSubmit={(e) => {
       e.preventDefault()
       const url = new URL(window.location.href)
       if (query.trim()) url.searchParams.set('q', query.trim()); else url.searchParams.delete('q')
       window.history.replaceState(null, '', url)
-    }}><label className="mb-2 block text-sm font-semibold" htmlFor="archive-search">{searchLabel}</label>
+    }}>
+      <label className="sr-only" htmlFor="archive-search">{searchLabel}</label>
       <div className="flex gap-2">
-        <input id="archive-search" type="search" placeholder="أدخل كلمة للبحث" value={query} onChange={(e) => select(setQuery)(e.target.value)} className="min-h-12 min-w-0 flex-1 rounded-lg border border-wine/50 bg-paper px-3 text-ink placeholder:text-muted sm:px-4" />
-        <button type="submit" className="button button-wine"><Icon name="search" size={17} />بحث</button>
+        <input id="archive-search" type="search" placeholder={searchLabel} value={query} onChange={(e) => select(setQuery)(e.target.value)} className="min-h-12 min-w-0 flex-1 rounded-lg border border-wine/50 bg-paper px-3 text-ink placeholder:text-muted sm:px-4" />
+        <button type="submit" className="button button-wine shrink-0 px-3 sm:px-4"><Icon name="search" size={17} />بحث</button>
       </div></form>}
-    {showCategories && <div><p className="mb-2 text-sm font-semibold">التصنيفات</p><Filters filters={categories} current={category} set={select(setCategory)} /></div>}
-    {mode === 'event' && <div><p className="mb-2 text-sm font-semibold">موعد الفعالية</p><Filters filters={[all, 'القادمة', 'أرشيف الفعاليات']} current={eventTime} set={select(setEventTime)} label="موعد الفعالية" /></div>}
     </div>}
     <p className="mb-5 text-sm text-muted" aria-live="polite">{new Intl.NumberFormat('ar-AE').format(matches.length)} نتيجة</p>
     {matches.length ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{matches.slice(0, limit).map((item) => <EditorialCard item={item} mode={item.path.startsWith('/events/') ? 'event' : item.path.startsWith('/publications/') ? 'book' : mode} key={item.path} />)}</div>
       : <div className="rounded-xl border border-line bg-paper p-5 sm:p-7"><p>لا توجد نتائج مطابقة.</p><button type="button" className="button button-outline mt-3" onClick={() => {
-        setQuery(''); setCategory(all); setEventTime(all); setLimit(12)
+        setQuery(''); setCategory(all); setLimit(12)
         const url = new URL(window.location.href)
         if (search && url.searchParams.has('q')) { url.searchParams.delete('q'); window.history.replaceState(null, '', url) }
       }}>إعادة ضبط البحث والتصفية</button></div>}

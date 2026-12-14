@@ -10,9 +10,14 @@ supportedArchitectures:
     - current
     - glibc
 
-# GHSA-hrxw-jjj6-2g2j (CVE-2026-144292) and GHSA-qm7q-q8h9-jg8q (CVE-2026-140391, dup GHSA-94h2-9755-qfgp):
-# monaco-editor 0.55.1 (the @monaco-editor/react peer under @payloadcms/ui) pins dompurify 3.2.7 exactly, and no
-# monaco-editor release pins 3.5.0 or later. monaco loads its own bundled DOMPurify, not this npm copy. This selector
-# stops matching once monaco-editor moves off 0.55.1: then drop it if the new release pins dompurify >=3.5.0, or re-point it.
+# Parents pin these vulnerable releases, and no semver-compatible update clears them.
+# monaco-editor 0.55.1 pins dompurify 3.2.7. No monaco release depends on 3.5.0 or later
+# (0.58.0 still depends on 3.4.17). The editor loads a bundled copy, not this package.
+# Drop the dompurify selector once monaco-editor moves off 0.55.1.
+# cross-spawn 7.1.2, tar 8.1.8, glob 14.0.9, and minimatch 11.0.13 are the patched releases.
 overrides:
-  'monaco-editor@0.55.1>dompurify': 3.5.0
+  'monaco-editor@0.55.1>dompurify': 3.5.1
+  cross-spawn: 7.1.2
+  tar: 8.1.8
+  glob: 14.0.9
+  '@ts-morph/common>minimatch': 11.0.13

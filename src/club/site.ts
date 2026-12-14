@@ -1,4 +1,5 @@
 export const official = 'https://shjarabclub.ae'
+export const publicationsSite = 'https://publications.shjarabclub.ae/'
 export const club = 'النادي الثقافي العربي'
 export const address = 'منطقة المجاز 3، شارع 14، بالقرب من حديقة الصفيا، خلف كورنيش الشارقة.'
 export const phone = '+971 6 556 0077'
@@ -7,7 +8,7 @@ export const aboutFooter = 'مؤسسة ثقافية عربية رائدة تهد
 export const nav = [
   ['الرئيسية', '/'], ['عن النادي', '/about'], ['الأخبار', '/news'], ['الفعاليات', '/events'],
   ['الأرشيف', '/gallery'], ['المقالات', '/opinions'], ['البرامج', '/programs'],
-  ['الخدمات', '/membership'], ['تواصل معنا', '/contact'], ['المنشورات', '/publications'],
+  ['الخدمات', '/membership'], ['تواصل معنا', '/contact'], ['المنشورات', publicationsSite],
 ] as const
 export const memberLinks = [
   ['تسجيل العضوية', '/membership/registration'], ['فوائد العضوية', '/membership-benefits'],

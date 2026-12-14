@@ -21,9 +21,13 @@ export function Header() {
   const active = (href: string) => href === '/' ? path === href : path === href || path.startsWith(href + '/') ||
     (href === '/opinions' && path.startsWith('/opinion/')) ||
     (href === '/membership' && /^\/(membership-|lecture-|condolence-|facility-|service-|share)/.test(path))
-  const links = (mobileView = false) => nav.map(([label, href]) => <a key={href} href={href} aria-current={active(href) ? 'page' : undefined}
-    onClick={() => setOpen(false)}
-    className={mobileView ? 'flex min-h-12 items-center rounded-lg border border-line bg-paper px-4 py-2 text-sm leading-6 font-medium text-ink transition-colors hover:bg-cream aria-[current=page]:border-wine aria-[current=page]:bg-beige aria-[current=page]:font-bold aria-[current=page]:text-wine' : 'nav-link'}>{label}</a>)
+  const links = (mobileView = false) => nav.map(([label, href]) => {
+    const external = href.startsWith('http')
+    return <a key={href} href={href} aria-current={!external && active(href) ? 'page' : undefined}
+      target={external ? '_blank' : undefined} rel={external ? 'noreferrer' : undefined}
+      onClick={() => setOpen(false)}
+      className={mobileView ? 'flex min-h-12 items-center rounded-lg border border-line bg-paper px-4 py-2 text-sm leading-6 font-medium text-ink transition-colors hover:bg-cream aria-[current=page]:border-wine aria-[current=page]:bg-beige aria-[current=page]:font-bold aria-[current=page]:text-wine' : 'nav-link'}>{label}{external && <span className="sr-only"> (يفتح في موقع جديد)</span>}</a>
+  })
   return <header className="relative z-30 border-b border-line bg-paper" onKeyDown={(event) => {
     if (open && event.key === 'Escape') { event.preventDefault(); setOpen(false); toggle.current?.focus() }
   }}>
