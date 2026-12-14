@@ -4,7 +4,6 @@ import Image from 'next/image'
 import { useState } from 'react'
 
 import { cn } from '@/lib/cn'
-import { canOptimizeImage } from '@/lib/images'
 
 import { Rosette } from './Rosette'
 
@@ -51,7 +50,6 @@ export function Photo({
           alt={alt}
           sizes={sizes}
           priority={priority}
-          unoptimized={!canOptimizeImage(src)}
           onError={() => setFailedSrc(src)}
           className={cn(
             'transition-transform duration-700 motion-reduce:transition-none',
