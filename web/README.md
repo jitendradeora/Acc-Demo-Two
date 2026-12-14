@@ -23,15 +23,15 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-| Script                 | Purpose                                     |
-| ---------------------- | ------------------------------------------- |
-| `npm run dev`          | Development server                          |
-| `npm run build`        | Production build (pre-renders ~760 pages)   |
-| `npm start`            | Serve the production build                  |
-| `npm run lint`         | ESLint                                      |
-| `npm run typecheck`    | `tsc --noEmit`                              |
-| `npm run format`       | Prettier write                              |
-| `npm run check`        | Typecheck + lint + format check (CI)        |
+| Script              | Purpose                                   |
+| ------------------- | ----------------------------------------- |
+| `npm run dev`       | Development server                        |
+| `npm run build`     | Production build (pre-renders ~760 pages) |
+| `npm start`         | Serve the production build                |
+| `npm run lint`      | ESLint                                    |
+| `npm run typecheck` | `tsc --noEmit`                            |
+| `npm run format`    | Prettier write                            |
+| `npm run check`     | Typecheck + lint + format check (CI)      |
 
 Copy `.env.example` to `.env.local` to configure the public site URL, search-engine indexing and Google
 Analytics. Indexing is off by default, matching the original preview deployment.
