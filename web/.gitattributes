@@ -1,0 +1,3 @@
+# Keep the site's own images in plain Git, not Git LFS: Vercel does not fetch
+# LFS objects by default, so LFS-tracked files deploy as text pointer files.
+public/** -filter -diff -merge -text
