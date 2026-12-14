@@ -3,7 +3,7 @@ import { type ReactNode } from 'react'
 import { Analytics } from '@/components/layout/Analytics'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
-import { PAGE_BOTTOM_ID, ScrollToBottom } from '@/components/layout/ScrollToBottom'
+import { ScrollToTop } from '@/components/layout/ScrollToTop'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { cn } from '@/lib/cn'
 import { naskhArabic, plexArabic } from '@/lib/fonts'
@@ -51,8 +51,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Header />
           {children}
           <Footer />
-          <div id={PAGE_BOTTOM_ID} tabIndex={-1} />
-          <ScrollToBottom />
+          <ScrollToTop />
         </div>
         <JsonLd data={organizationSchema} />
         <Analytics />

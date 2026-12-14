@@ -4,6 +4,7 @@ const paths = {
   arrow: 'M19 12H5m6-6-6 6 6 6',
   back: 'M5 12h14m-6-6 6 6-6 6',
   down: 'm6 9 6 6 6-6',
+  up: 'm6 15 6-6 6 6',
   search: 'M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z',
   menu: 'M3 6h18M3 12h18M3 18h18',
   close: 'm6 6 12 12M18 6 6 18',
