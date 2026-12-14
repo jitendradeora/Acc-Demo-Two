@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Icon } from '@/components/ui/Icon'
 import { club, logo, primaryNav } from '@/lib/site'
+import { isInternalHref } from '@/lib/text'
 
 const DESKTOP_QUERY = '(min-width: 1140px)'
 const servicePaths = /^\/(membership-|lecture-|condolence-|facility-|service-|share)/
@@ -48,17 +49,28 @@ export function Header() {
   const close = () => setOpen(false)
 
   const renderLinks = (mobile: boolean) =>
-    primaryNav.map(([label, href]) => (
-      <Link
-        key={href}
-        href={href}
-        aria-current={isActive(path, href) ? 'page' : undefined}
-        onClick={close}
-        className={mobile ? mobileLinkClass : 'nav-link'}
-      >
-        {label}
-      </Link>
-    ))
+    primaryNav.map(([label, href]) => {
+      const className = mobile ? mobileLinkClass : 'nav-link'
+      if (!isInternalHref(href)) {
+        return (
+          <a key={href} href={href} target="_blank" rel="noopener noreferrer" className={className}>
+            {label}
+            <span className="sr-only"> (يفتح في نافذة جديدة)</span>
+          </a>
+        )
+      }
+      return (
+        <Link
+          key={href}
+          href={href}
+          aria-current={isActive(path, href) ? 'page' : undefined}
+          onClick={close}
+          className={className}
+        >
+          {label}
+        </Link>
+      )
+    })
 
   return (
     <header

@@ -52,3 +52,31 @@ export const homeEventCards: Card[] = (() => {
 
 export const findProgram = (path: string) => programs.find((item) => item.path === path)
 export const findBook = (path: string) => books.find((item) => item.path === path)
+
+/**
+ * Related entries for a detail page: same collection (news, articles or events),
+ * ranked by shared categories, then by closeness in publication date.
+ */
+export function relatedItems(path: string, limit = 3): Card[] {
+  const pool = path.startsWith('/events/')
+    ? eventItems
+    : path.startsWith('/opinion/')
+      ? opinionItems
+      : newsPath.test(path)
+        ? newsItems
+        : []
+  const current = pool.find((item) => item.path === path) ?? (pages[path] as Card | undefined)
+  if (!current) return []
+  const tags = new Set([current.category, ...(current.categories ?? [])].filter(Boolean))
+  const time = current.iso ? Date.parse(current.iso) : Date.now()
+  return pool
+    .filter((item) => item.path !== path)
+    .map((item) => ({
+      item,
+      shared: [item.category, ...(item.categories ?? [])].filter((tag) => tag && tags.has(tag)).length,
+      distance: Math.abs((item.iso ? Date.parse(item.iso) : 0) - time),
+    }))
+    .sort((a, b) => b.shared - a.shared || a.distance - b.distance)
+    .slice(0, limit)
+    .map(({ item }) => item)
+}

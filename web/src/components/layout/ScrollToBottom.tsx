@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/Icon'
 
 export const PAGE_BOTTOM_ID = 'page-bottom'
 
-/** Floating shortcut to the footer, shown once the reader is halfway down the page. */
+/** Floating icon-only shortcut to the footer, shown once the reader is halfway down the page. */
 export function ScrollToBottom() {
   const [visible, setVisible] = useState(false)
 
@@ -41,10 +41,11 @@ export function ScrollToBottom() {
         target.focus({ preventScroll: true })
         target.scrollIntoView({ block: 'end', behavior: 'instant' })
       }}
-      className="fixed end-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 inline-flex min-h-11 items-center gap-2 rounded-full border border-paper/45 bg-darkwine px-4 text-sm font-semibold text-paper shadow-lg hover:bg-wine focus-visible:outline-offset-4 sm:end-6 sm:bottom-6"
+      aria-label="انتقل إلى أسفل الصفحة"
+      title="انتقل إلى أسفل الصفحة"
+      className="icon-button fixed end-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 border border-paper/45 bg-darkwine text-paper shadow-lg hover:bg-wine focus-visible:outline-offset-4 sm:end-6 sm:bottom-6"
     >
-      <Icon name="down" size={17} />
-      انتقل إلى أسفل الصفحة
+      <Icon name="down" size={18} />
     </a>
   )
 }

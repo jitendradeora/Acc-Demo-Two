@@ -5,6 +5,7 @@ import { ArticleView } from '@/components/views/ArticleView'
 import { BookView } from '@/components/views/BookView'
 import { CatalogView } from '@/components/views/CatalogView'
 import { ContactView } from '@/components/views/ContactView'
+import { MembershipView } from '@/components/views/MembershipView'
 import { ProgramView } from '@/components/views/ProgramView'
 import { UnavailableView } from '@/components/views/UnavailableView'
 import { articleContext, catalogs, innerPaths, resolveRoute, segmentsToPath } from '@/lib/routes'
@@ -48,8 +49,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description = route.program.description
       break
     case 'contact':
+    case 'membership':
     case 'page': {
-      const page = route.kind === 'page' ? route.page : undefined
+      const page = route.kind === 'contact' ? undefined : route.page
       title = page?.title ?? 'تواصل معنا'
       description = page?.description
       image = page?.src
@@ -90,6 +92,8 @@ export default async function InnerPage({ params }: Props) {
       return <ProgramView program={route.program} />
     case 'contact':
       return <ContactView />
+    case 'membership':
+      return <MembershipView page={route.page} />
     case 'page': {
       const { isArticle, isEvent } = articleContext(path)
       return (
