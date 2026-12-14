@@ -1,6 +1,6 @@
 import type { Book, PageRecord, Program } from '@/types/content'
 
-import { books, findBook, findProgram, home, pages, programs, publicationIntro, unavailable } from './content'
+import { books, findBook, findProgram, home, pages, programs, unavailable } from './content'
 import { primaryNav } from './site'
 
 /** Listing pages rendered from collections rather than from a captured page body. */
@@ -10,7 +10,6 @@ export const catalogs = {
   '/opinions': { section: 'المقالات', title: 'المقالات' },
   '/gallery': { section: 'الأرشيف', title: 'معرض الصور', description: home.galleryIntro },
   '/programs': { section: 'البرامج', title: 'برامجنا', description: home.programIntro },
-  '/publications': { section: 'المنشورات', title: 'المنشورات', description: publicationIntro },
   '/search': { section: 'البحث', title: 'البحث في الموقع' },
 } as const satisfies Record<string, { section: string; title: string; description?: string }>
 
@@ -22,6 +21,7 @@ export type ResolvedRoute =
   | { kind: 'book'; path: string; book: Book }
   | { kind: 'program'; path: string; program: Program }
   | { kind: 'contact'; path: string }
+  | { kind: 'membership'; path: string; page: PageRecord }
   | { kind: 'page'; path: string; page: PageRecord }
 
 const isCatalog = (path: string): path is CatalogPath => path in catalogs
@@ -70,6 +70,7 @@ export function resolveRoute(path: string): ResolvedRoute | undefined {
   if (program) return { kind: 'program', path, program }
   if (path === '/contact') return { kind: 'contact', path }
   const page = pages[path]
+  if (page && path === '/membership') return { kind: 'membership', path, page }
   if (page) return { kind: 'page', path, page }
   return undefined
 }

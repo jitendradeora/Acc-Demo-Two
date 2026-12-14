@@ -2,10 +2,8 @@ import { FilteredCards } from '@/components/content/FilteredCards'
 import { Gallery } from '@/components/media/Gallery'
 import { ProgramCard } from '@/components/programs/ProgramCard'
 import { PageBanner } from '@/components/ui/PageBanner'
-import { TextLink } from '@/components/ui/TextLink'
-import { books, eventItems, gallery, newsItems, opinionItems, programs, searchable } from '@/lib/content'
+import { eventItems, gallery, newsItems, opinionItems, programs, searchable } from '@/lib/content'
 import { type CatalogPath, catalogs } from '@/lib/routes'
-import { publicationsSiteUrl } from '@/lib/site'
 
 function CatalogBody({ path }: { path: CatalogPath }) {
   switch (path) {
@@ -27,19 +25,10 @@ function CatalogBody({ path }: { path: CatalogPath }) {
           ))}
         </div>
       )
-    case '/publications':
-      return (
-        <>
-          <FilteredCards items={books} mode="book" />
-          <TextLink href={publicationsSiteUrl} className="mt-8 text-wine">
-            موقع المنشورات الرسمي
-          </TextLink>
-        </>
-      )
   }
 }
 
-/** Listing pages: news, events, articles, gallery, programs, publications and search. */
+/** Listing pages: news, events, articles, gallery, programs and search. */
 export function CatalogView({ path }: { path: CatalogPath }) {
   const catalog = catalogs[path]
   const description = 'description' in catalog ? catalog.description : undefined

@@ -1,5 +1,5 @@
 export const officialSiteUrl = 'https://shjarabclub.ae'
-export const publicationsSiteUrl = 'https://publications.shjarabclub.ae'
+export const publicationsSiteUrl = 'https://publications.shjarabclub.ae/'
 
 /** Public origin of this deployment, used for canonical URLs, Open Graph and the sitemap. */
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || officialSiteUrl
@@ -33,7 +33,7 @@ export const primaryNav = [
   ['البرامج', '/programs'],
   ['الخدمات', '/membership'],
   ['تواصل معنا', '/contact'],
-  ['المنشورات', '/publications'],
+  ['المنشورات', publicationsSiteUrl],
 ] as const satisfies readonly NavLink[]
 
 export const memberLinks = [

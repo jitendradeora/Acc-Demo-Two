@@ -5,12 +5,11 @@ import { type FormEvent, useEffect, useMemo, useState } from 'react'
 import { EditorialCard } from '@/components/ui/EditorialCard'
 import { FilterChips } from '@/components/ui/FilterChips'
 import { Icon } from '@/components/ui/Icon'
+import { cn } from '@/lib/cn'
 import { formatArabicNumber, normalizeArabic } from '@/lib/text'
 import type { Card, CardMode } from '@/types/content'
 
 const ALL = 'الكل'
-const UPCOMING = 'القادمة'
-const PAST = 'أرشيف الفعاليات'
 const PAGE_SIZE = 12
 
 type SearchScope = 'news' | 'events' | 'site'
@@ -44,19 +43,14 @@ function setQueryParam(value: string) {
 /** Client-side searchable, filterable and paginated card grid. */
 export function FilteredCards({ items, mode = 'news', search }: FilteredCardsProps) {
   const [category, setCategory] = useState(ALL)
-  const [eventTime, setEventTime] = useState(ALL)
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
-  // Resolved after hydration so the static HTML never depends on the build time.
-  const [now, setNow] = useState<number | null>(null)
 
   useEffect(() => {
-    // Sync client-only state (current time, ?q= parameter) after hydration.
-    /* eslint-disable react-hooks/set-state-in-effect */
-    if (mode === 'event') setNow(Date.now())
+    // Read the ?q= parameter after hydration so the static HTML stays query-independent.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (search) setQuery(new URLSearchParams(window.location.search).get('q') ?? '')
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, [search, mode])
+  }, [search])
 
   const categories = useMemo(
     () => [
@@ -70,24 +64,19 @@ export function FilteredCards({ items, mode = 'news', search }: FilteredCardsPro
 
   const searchLabel = search ? searchLabels[search] : searchLabels.site
   const showCategories = search !== 'site' && categories.length > 1
-  const showToolbar = Boolean(search) || showCategories || mode === 'event'
+  const showToolbar = Boolean(search) || showCategories
 
   const matches = useMemo(() => {
     const keywords = normalizeArabic(query).split(/\s+/).filter(Boolean)
     return items.filter((item) => {
       if (category !== ALL && item.category !== category && !item.categories?.includes(category)) return false
-      if (eventTime !== ALL) {
-        if (now === null || !item.iso) return false
-        const upcoming = Date.parse(item.iso) >= now
-        if ((eventTime === UPCOMING) !== upcoming) return false
-      }
       if (!keywords.length) return true
       const haystack = normalizeArabic(
         [item.title, item.description, item.category, ...(item.categories ?? [])].join(' '),
       )
       return keywords.every((word) => haystack.includes(word))
     })
-  }, [items, category, eventTime, now, query])
+  }, [items, category, query])
 
   const withReset =
     <T,>(setter: (value: T) => void) =>
@@ -104,7 +93,6 @@ export function FilteredCards({ items, mode = 'news', search }: FilteredCardsPro
   function resetAll() {
     setQuery('')
     setCategory(ALL)
-    setEventTime(ALL)
     setLimit(PAGE_SIZE)
     if (search && new URL(window.location.href).searchParams.has('q')) setQueryParam('')
   }
@@ -112,44 +100,48 @@ export function FilteredCards({ items, mode = 'news', search }: FilteredCardsPro
   return (
     <>
       {showToolbar && (
-        <div className="mb-7 grid gap-5 rounded-2xl border border-line bg-sand p-4 sm:p-6">
+        <div className="mb-7 flex flex-col gap-3 rounded-2xl border border-line bg-sand p-3 sm:p-4 md:flex-row md:items-center md:gap-4">
+          {showCategories && (
+            <div className="order-2 min-w-0 flex-1 md:order-1">
+              <FilterChips
+                options={categories}
+                value={category}
+                onChange={withReset(setCategory)}
+                scrollable
+              />
+            </div>
+          )}
           {search && (
-            <form role="search" aria-label={searchLabel} className="max-w-2xl" onSubmit={handleSearch}>
-              <label className="mb-2 block text-sm font-semibold" htmlFor="archive-search">
+            <form
+              role="search"
+              aria-label={searchLabel}
+              onSubmit={handleSearch}
+              className={cn(
+                'order-1 md:order-2',
+                showCategories ? 'w-full md:w-80 md:shrink-0 lg:w-96' : 'w-full max-w-2xl',
+              )}
+            >
+              <label className="sr-only" htmlFor="archive-search">
                 {searchLabel}
               </label>
-              <div className="flex gap-2">
+              <div className="relative">
                 <input
                   id="archive-search"
                   type="search"
-                  placeholder="أدخل كلمة للبحث"
+                  placeholder={searchLabel}
                   value={query}
                   onChange={(event) => withReset(setQuery)(event.target.value)}
-                  className="min-h-12 min-w-0 flex-1 rounded-lg border border-wine/50 bg-paper px-3 text-ink placeholder:text-muted sm:px-4"
+                  className="min-h-12 w-full rounded-full border border-wine/40 bg-paper ps-4 pe-13 text-sm text-ink placeholder:text-muted focus:border-wine"
                 />
-                <button type="submit" className="button button-wine">
+                <button
+                  type="submit"
+                  aria-label="بحث"
+                  className="absolute inset-y-1 end-1 grid aspect-square place-items-center rounded-full bg-wine text-paper transition-colors hover:bg-darkwine"
+                >
                   <Icon name="search" size={17} />
-                  بحث
                 </button>
               </div>
             </form>
-          )}
-          {showCategories && (
-            <div>
-              <p className="mb-2 text-sm font-semibold">التصنيفات</p>
-              <FilterChips options={categories} value={category} onChange={withReset(setCategory)} />
-            </div>
-          )}
-          {mode === 'event' && (
-            <div>
-              <p className="mb-2 text-sm font-semibold">موعد الفعالية</p>
-              <FilterChips
-                options={[ALL, UPCOMING, PAST]}
-                value={eventTime}
-                onChange={withReset(setEventTime)}
-                label="موعد الفعالية"
-              />
-            </div>
           )}
         </div>
       )}

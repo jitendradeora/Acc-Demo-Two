@@ -1,24 +1,22 @@
-import Link from 'next/link'
-
+import { RelatedArticles } from '@/components/content/RelatedArticles'
 import { RichContent } from '@/components/content/RichContent'
 import { NewsletterForm } from '@/components/forms/NewsletterForm'
 import { Icon } from '@/components/ui/Icon'
 import { PageBanner } from '@/components/ui/PageBanner'
 import { TextLink } from '@/components/ui/TextLink'
 import { cn } from '@/lib/cn'
-import { home } from '@/lib/content'
+import { home, relatedItems } from '@/lib/content'
 import { articleContext } from '@/lib/routes'
-import { memberLinks, officialSiteUrl } from '@/lib/site'
+import { officialSiteUrl } from '@/lib/site'
 import type { PageRecord } from '@/types/content'
 
-const widePages = new Set(['/about', '/membership', '/membership-benefits', '/authors', '/service-fees'])
+const widePages = new Set(['/about', '/membership-benefits', '/authors', '/service-fees'])
 
-const membershipLinks = [
-  ...memberLinks,
-  ['معلومات الرسوم', '/service-fees'],
-  ['استمارة اشتراك نشاط السباحة', '/swimming-subscription'],
-  ['شارك آراءك واقتراحاتك', '/share'],
-] as const
+const relatedCopy: Record<string, { title: string; link: string }> = {
+  '/events': { title: 'فعاليات ذات صلة', link: 'عرض كل الفعاليات' },
+  '/opinions': { title: 'مقالات ذات صلة', link: 'عرض كل المقالات' },
+  '/news': { title: 'أخبار ذات صلة', link: 'عرض كل الأخبار' },
+}
 
 /** Captured content pages: news, events, articles, about, services and taxonomy pages. */
 export function ArticleView({ path, page }: { path: string; page: PageRecord }) {
@@ -26,6 +24,7 @@ export function ArticleView({ path, page }: { path: string; page: PageRecord }) 
   const isTaxonomy = path.startsWith('/category/') || path.startsWith('/tag/')
   const wide = widePages.has(path) || isTaxonomy
   const officialUrl = `${officialSiteUrl}${path}`
+  const related = parent ? relatedCopy[parent] : undefined
 
   return (
     <main id="main-content">
@@ -36,7 +35,8 @@ export function ArticleView({ path, page }: { path: string; page: PageRecord }) 
         description={isArticle || isEvent ? undefined : page.description}
       />
       <div className={cn('layout-width py-10 md:py-14', !wide && 'max-w-[920px]')}>
-        {page.date && (
+        {/* Articles carry their own category/date/author row inside the captured body. */}
+        {page.date && !isArticle && (
           <p className="mb-4 flex items-center gap-2 text-sm text-muted">
             <Icon name="calendar" size={17} />
             {page.date}
@@ -55,20 +55,20 @@ export function ArticleView({ path, page }: { path: string; page: PageRecord }) 
           </section>
         )}
 
-        {path === '/membership' && (
-          <ul className="mt-5 flex flex-wrap gap-2 border-t border-line pt-5">
-            {membershipLinks.map(([label, href]) => (
-              <li key={label}>
-                <Link className="button button-outline" href={href}>
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        {related && parent && (
+          <RelatedArticles
+            title={related.title}
+            items={relatedItems(path)}
+            href={parent}
+            linkLabel={related.link}
+          />
         )}
 
         {isArticle && (
-          <section aria-labelledby="article-newsletter-title" className="mt-8 border border-line bg-sand p-6">
+          <section
+            aria-labelledby="article-newsletter-title"
+            className="mt-12 rounded-2xl border border-line bg-sand p-6"
+          >
             <h2 id="article-newsletter-title" className="font-display text-3xl font-bold">
               {home.newsletterTitle}
             </h2>

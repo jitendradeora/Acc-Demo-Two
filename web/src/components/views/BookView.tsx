@@ -1,12 +1,13 @@
 import { Icon } from '@/components/ui/Icon'
 import { PageBanner } from '@/components/ui/PageBanner'
 import { Photo } from '@/components/ui/Photo'
+import { publicationsSiteUrl } from '@/lib/site'
 import type { Book } from '@/types/content'
 
 export function BookView({ book }: { book: Book }) {
   return (
     <main id="main-content">
-      <PageBanner title={book.title} section="المنشورات" parent="/publications" />
+      <PageBanner title={book.title} section="المنشورات" parent={publicationsSiteUrl} />
       <div className="layout-width grid items-start gap-8 py-12 md:grid-cols-[minmax(220px,.72fr)_1fr]">
         <Photo
           src={book.src}
